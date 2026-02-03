@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Chocolate Day</title>
+    <style>
+        /* --- FONTS & RESET --- */
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden; /* Prevent scrolling for app-like feel */
+            background-color: #3e1e1e;
+            height: 100vh;
+            width: 100vw;
+            color: #fff;
+            position: relative;
+        }
+
+        /* --- ANIMATED BACKGROUND --- */
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: linear-gradient(-45deg, #2b120a, #5c2812, #b8860b, #cd7f32);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- FLOATING HEARTS --- */
+        .heart-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .heart {
+            position: absolute;
+            bottom: -10vh;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 20px;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.6; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- UI CARDS (GLASSMORPHISM) --- */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .screen.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 30px 20px;
+            width: 100%;
+            max-width: 400px;
+            transform: scale(0.95);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .screen.active .card {
+            transform: scale(1);
+        }
+
+        h1, h2 {
+            font-family: 'Playfair Display', serif;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 15px;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            color: #f0e6d2;
+        }
+
+        /* --- BUTTONS --- */
+        .btn {
+            background: linear-gradient(45deg, #d2691e, #daa520);
+            border: none;
+            padding: 12px 35px;
+            color: white;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(210, 105, 30, 0.4);
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            outline: none;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* --- STEP 1: GLOWING CHOCOLATE --- */
+        .choco-icon {
+            font-size: 80px;
+            display: block;
+            margin: 20px auto;
+            animation: pulseGlow 2s infinite alternate;
+            filter: drop-shadow(0 0 15px #daa520);
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: scale(1); filter: drop-shadow(0 0 10px #8b4513); }
+            100% { transform: scale(1.1); filter: drop-shadow(0 0 25px #ffd700); }
+        }
+
+        /* --- STEP 2: REVEAL --- */
+        .hidden-msg {
+            display: none;
+            margin-top: 15px;
+            font-size: 1.3rem;
+            color: #ffd700;
+            font-weight: bold;
+            animation: fadeIn 1s ease;
+        }
+
+        /* --- STEP 3: PHOTO GRID --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .grid-img {
+            width: 100%;
+            aspect-ratio: 1/1;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid rgba(218, 165, 32, 0.6);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideUpFade 0.8s forwards;
+        }
+
+        .grid-img:nth-child(1) { animation-delay: 0.2s; }
+        .grid-img:nth-child(2) { animation-delay: 0.4s; }
+        .grid-img:nth-child(3) { animation-delay: 0.6s; }
+        .grid-img:nth-child(4) { animation-delay: 0.8s; }
+
+        @keyframes slideUpFade {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- STEP 4: HEARTBEAT --- */
+        .heartbeat-text {
+            font-size: 2rem;
+            color: #ff6b6b;
+            animation: beat 1s infinite;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* --- STEP 5: FINAL SURPRISE --- */
+        .gift-container {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .gift-gif, .final-photo {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            transition: opacity 1s ease;
+        }
+
+        .final-photo {
+            position: absolute;
+            top: 0;
+            opacity: 0; /* Hidden initially */
+            border: 3px solid #daa520;
+        }
+
+        .spinning-choco {
+            font-size: 3rem;
+            animation: spin 4s linear infinite;
+            margin: 10px 0;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .choice-btns {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 10px;
+            opacity: 0; /* Hidden until reveal */
+            transition: opacity 1s ease;
+        }
+
+        .popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(255, 255, 255, 0.95);
+            color: #3e1e1e;
+            padding: 20px;
+            border-radius: 15px;
+            z-index: 1000;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: 80%;
+            max-width: 300px;
+        }
+        
+        .popup.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 999;
+            display: none;
+        }
+
+        /* --- CREDIT --- */
+        .credit {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.4);
+            z-index: 500;
+            pointer-events: none;
+        }
+
+        /* UTILS */
+        .fade-in { animation: fadeIn 1s forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+    <!-- Background Audio -->
+    <audio id="bg-music" loop>
+        <source src="https://files.catbox.moe/cn93rr.mp3" type="audio/mp3">
+        Your browser does not support the audio element.
+    </audio>
+
+    <!-- Animated Background -->
+    <div class="bg-gradient"></div>
+    
+    <!-- Floating Hearts Container -->
+    <div class="heart-container" id="hearts"></div>
+
+    <!-- HOME PAGE -->
+    <div id="home" class="screen active">
+        <div class="card">
+            <h1>Happy Chocolate Day</h1>
+            <p>A sweet surprise is waiting for you...</p>
+            <div style="font-size: 40px; margin-bottom: 20px;">🍫✨</div>
+            <button class="btn" onclick="startJourney()">Open Your Gift</button>
+        </div>
+    </div>
+
+    <!-- STEP 1: SWEET GLOW -->
+    <div id="step1" class="screen">
+        <div class="card">
+            <h2>Pure Sweetness</h2>
+            <div class="choco-icon">🍫</div>
+            <p>Just like this chocolate, you add a special glow to my life.</p>
+            <button class="btn" onclick="nextStep(1)">Next ➜</button>
+        </div>
+    </div>
+
+    <!-- STEP 2: MAGICAL REVEAL -->
+    <div id="step2" class="screen">
+        <div class="card">
+            <h2>Tap the Heart</h2>
+            <div style="font-size: 50px; margin: 20px; cursor: pointer; animation: beat 1.5s infinite;" onclick="revealMessage()">💖</div>
+            <div id="secret-msg" class="hidden-msg">
+                You make life sweeter every day 💖
+            </div>
+            <br>
+            <button id="btn-step2" class="btn" style="display:none; margin-top:15px;" onclick="nextStep(2)">Continue</button>
+        </div>
+    </div>
+
+    <!-- STEP 3: 4 PHOTOS GRID -->
+    <div id="step3" class="screen">
+        <div class="card" style="max-width: 450px;">
+            <h2>Sweet Memories</h2>
+            <div class="grid-container">
+                <img src="https://i.postimg.cc/CKc6cWjQ/68c6c49072ead660f2c731c8333a6e3f.jpg" class="grid-img" alt="Memory 1">
+                <img src="https://i.postimg.cc/432B6pG7/2e0ec74c6cb09b5412a60e66f6792685.jpg" class="grid-img" alt="Memory 2">
+                <img src="https://i.postimg.cc/52x3DsN4/9d1784b5f52e0b46ef8d7ae7c5efec75.jpg" class="grid-img" alt="Memory 3">
+                <img src="https://i.postimg.cc/d3PR6BSX/1a9a86dc51d75229f51d8b5295b14127.jpg" class="grid-img" alt="Memory 4">
+            </div>
+            <button class="btn" onclick="nextStep(3)">So Sweet...</button>
+        </div>
+    </div>
+
+    <!-- STEP 4: SWEET PROMISE -->
+    <div id="step4" class="screen">
+        <div class="card">
+            <span class="heartbeat-text">💞</span>
+            <h2>My Promise</h2>
+            <p>“Life is sweeter when I’m with you 🍫💞”</p>
+            <button class="btn" onclick="nextStep(4)">Final Surprise</button>
+        </div>
+    </div>
+
+    <!-- STEP 5: FINAL SURPRISE -->
+    <div id="step5" class="screen">
+        <div class="card">
+            <h2>A Gift For You</h2>
+            
+            <div class="gift-container">
+                <!-- GIF initially visible -->
+                <img id="gift-gif" src="https://i.postimg.cc/ZKfBKHxR/11d344e05ab6815a511c44e0d793dfd2.gif" class="gift-gif" alt="Opening Gift">
+                <!-- Image initially hidden -->
+                <img id="final-img" src="https://i.postimg.cc/9fbBWZ0N/3c68d671ce4a3fe221783595ea95d41b-(1).jpg" class="final-photo" alt="Final Surprise">
+            </div>
+
+            <div id="final-content" style="opacity: 0; transition: opacity 1s;">
+                <div class="spinning-choco">🍫</div>
+                <p>Will you be my sweet Valentine?</p>
+                <div class="choice-btns">
+                    <button class="btn" style="background: #28a745;" onclick="showPopup('yes')">YES</button>
+                    <button class="btn" style="background: #dc3545;" onclick="showPopup('no')">NO</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUPS -->
+    <div class="overlay" id="overlay" onclick="closePopup()"></div>
+    <div class="popup" id="popup-msg">
+        <h2 id="popup-text" style="color:#3e1e1e;"></h2>
+        <button class="btn" onclick="closePopup()">Close</button>
+    </div>
+
+    <!-- MANDATORY CREDIT -->
+    <div class="credit">Made By ~ PARTHCODESS</div>
+
+    <script>
+        // --- 1. Audio Control ---
+        const audio = document.getElementById('bg-music');
+        
+        function startJourney() {
+            // Attempt to play audio
+            audio.play().catch(error => {
+                console.log("Audio play failed (user interaction needed):", error);
+            });
+            nextStep('home');
+        }
+
+        // --- 2. Navigation System ---
+        function nextStep(current) {
+            let currentId, nextId;
+
+            if (current === 'home') {
+                currentId = 'home';
+                nextId = 'step1';
+            } else {
+                currentId = 'step' + current;
+                nextId = 'step' + (current + 1);
+            }
+
+            // Hide current
+            document.getElementById(currentId).classList.remove('active');
+            
+            // Show next with delay for smooth transition
+            setTimeout(() => {
+                document.getElementById(nextId).classList.add('active');
+                
+                // Trigger Step 5 Animation Logic automatically when entered
+                if (nextId === 'step5') {
+                    handleStep5Animation();
+                }
+            }, 500);
+        }
+
+        // --- 3. Step 2 Interaction ---
+        function revealMessage() {
+            document.getElementById('secret-msg').style.display = 'block';
+            document.getElementById('btn-step2').style.display = 'inline-block';
+        }
+
+        // --- 4. Step 5 Logic (GIF -> Image Swap) ---
+        function handleStep5Animation() {
+            const gif = document.getElementById('gift-gif');
+            const finalImg = document.getElementById('final-img');
+            const finalContent = document.getElementById('final-content');
+            const choiceBtns = document.querySelector('.choice-btns');
+
+            // Wait 2.5 seconds (GIF duration approx), then swap
+            setTimeout(() => {
+                gif.style.opacity = '0';
+                finalImg.style.opacity = '1';
+                
+                // Show text and buttons after image reveal
+                setTimeout(() => {
+                    finalContent.style.opacity = '1';
+                    choiceBtns.style.opacity = '1';
+                }, 500);
+            }, 2800);
+        }
+
+        // --- 5. Popup Logic ---
+        function showPopup(answer) {
+            const popup = document.getElementById('popup-msg');
+            const overlay = document.getElementById('overlay');
+            const text = document.getElementById('popup-text');
+
+            if (answer === 'yes') {
+                text.innerHTML = "Sweet Forever 💖";
+            } else {
+                text.innerHTML = "Try again… 😅";
+            }
+
+            overlay.style.display = 'block';
+            popup.classList.add('show');
+        }
+
+        function closePopup() {
+            document.getElementById('popup-msg').classList.remove('show');
+            document.getElementById('overlay').style.display = 'none';
+        }
+
+        // --- 6. Floating Hearts Generator ---
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤';
+            
+            // Randomize position and animation
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = Math.random() * 3 + 4 + "s"; // 4-7s
+            heart.style.fontSize = Math.random() * 20 + 10 + "px";
+            
+            document.getElementById('hearts').appendChild(heart);
+
+            // Remove after animation to keep DOM clean
+            setTimeout(() => {
+                heart.remove();
+            }, 7000);
+        }
+
+        // Spawn hearts every 400ms
+        setInterval(createHeart, 400);
+
+    </script>
+</body>
+</html>
